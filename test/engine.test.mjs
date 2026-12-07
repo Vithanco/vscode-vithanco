@@ -21,7 +21,7 @@ test('the renderer draws a diagram with the pinned engine', async () => {
     const outfile = path.join(mkdtempSync(path.join(tmpdir(), 'vscode-vithanco-')), 'renderer.mjs');
     await esbuild.build({
         entryPoints: [path.join(ROOT, 'src/renderer.ts')],
-        bundle: true, format: 'esm', platform: 'node', outfile,
+        bundle: true, format: 'esm', platform: 'node', target: 'node18', outfile,
         loader: { '.wasm': 'binary' }, logLevel: 'silent',
     });
     const { getRenderer, engineVersion } = await import(pathToFileURL(outfile).href);
