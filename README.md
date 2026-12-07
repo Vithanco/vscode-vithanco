@@ -55,7 +55,8 @@ vscode-vithanco/
 │   ├── html.ts          # what a vgl fence becomes in the preview
 │   ├── preview.ts       # binds the zoom controls (webview side)
 │   └── zoom.ts          # zoom, identical in obsidian-vithanco
-├── test/                # the extension draws with the pinned engine
+├── test/                # the extension draws with the pinned engine; preview/: the
+│                        # preview in Chromium, WebKit and a touch phone (Playwright)
 ├── scripts/publish.sh   # tag, GitHub release, Marketplace
 ├── styles.css           # contributed via markdown.previewStyles
 ├── esbuild.config.mjs   # bundles host (CJS) and preview (IIFE)

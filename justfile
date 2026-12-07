@@ -18,6 +18,8 @@ build:
 test:
     npm test
     ./scripts/publish.test.sh
+    npx playwright install chromium webkit >/dev/null
+    npm run test:preview
 
 # Put the next version on main and push it, so CI checks the release commit. BUMP: patch|minor|major or X.Y.Z.
 release bump='patch': _on-origin-main
