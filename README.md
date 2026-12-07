@@ -25,23 +25,17 @@ Two extension points do the heavy lifting:
 - `markdown.markdownItPlugins` — the extension host renders each `vgl` fence to SVG with the VGraph WASM engine and embeds it in the preview's HTML. It runs there because the preview's Content Security Policy forbids compiling WebAssembly.
 - `markdown.previewScripts` — a small script in the preview binds each diagram's zoom controls and keeps its zoom while the preview re-renders on every edit.
 
-The `VGraphWasm.wasm` binary is embedded directly into the extension bundle (esbuild `binary` loader). Graphviz layout runs inside that module, so nothing else is bundled for it. **No CDN dependencies, no per-document "allow content" prompts.**
+The engine comes from [`@vithanco/vgraph`](https://www.npmjs.com/package/@vithanco/vgraph), pinned to one release in `package.json`; its WebAssembly is embedded directly into the extension bundle (esbuild `binary` loader). Graphviz layout runs inside that module, so nothing else is bundled for it. **No CDN dependencies, no per-document "allow content" prompts.**
 
 ## Build
 
-From the repo root:
-
 ```bash
-./build.sh               # runs WASM build, then the extension build
-```
-
-Or, inside this directory:
-
-```bash
-npm install
+npm ci
 npm run build            # esbuild → out/extension.js + out/preview.js
 npm run package          # → vithanco-x.y.z.vsix
 ```
+
+`just build` does all of that and runs the tests.
 
 ## Install locally
 
@@ -57,45 +51,27 @@ Reload VS Code, open a markdown file containing a ```vgl block, and run **Markdo
 vscode-vithanco/
 ├── src/
 │   ├── extension.ts     # markdown-it plugin (host side)
-│   ├── renderer.ts      # WASM init + render (host side)
+│   ├── renderer.ts      # engine init + render (host side)
 │   ├── html.ts          # what a vgl fence becomes in the preview
 │   ├── preview.ts       # binds the zoom controls (webview side)
 │   └── zoom.ts          # zoom, identical in obsidian-vithanco
+├── test/                # the extension draws with the pinned engine
+├── scripts/publish.sh   # tag, GitHub release, Marketplace
 ├── styles.css           # contributed via markdown.previewStyles
-├── VGraphWasm.wasm      # refreshed from ../website/Package/ on build
 ├── esbuild.config.mjs   # bundles host (CJS) and preview (IIFE)
-├── release.sh           # cuts a release in the standalone repo
 └── package.json
 ```
 
-## Release workflow
+## Releasing
 
-The extension is developed inside the VGraph monorepo and released from a
-**separate standalone repo** (mirrors the Obsidian plugin setup).
+The extension has its own version. A new engine arrives as a Dependabot PR bumping `@vithanco/vgraph`; merge it like any other change.
 
-The monorepo copy at `vscode-vithanco/` is for development. To publish:
+```bash
+just release minor       # or patch, major, X.Y.Z: the version on main, pushed for CI to check
+just publish             # once CI has passed: tag, GitHub release with the .vsix, Marketplace
+```
 
-1. Sync this folder into the standalone `vscode-vithanco` repo (manual `rsync`
-   or `git subtree push` — preserve only tracked files; node_modules/, out/,
-   and *.vsix are gitignored).
-2. From the standalone repo's root, run:
-
-   ```bash
-   VGRAPH_REPO=/path/to/VGraph ./release.sh 0.1.1
-   ```
-
-   The script refreshes `VGraphWasm.wasm` from the monorepo, bumps the
-   version in `package.json`, builds, packages, commits, tags, pushes,
-   and creates a GitHub Release with the `.vsix` attached.
-
-3. To also publish to the VS Code Marketplace:
-
-   ```bash
-   VGRAPH_REPO=/path/to/VGraph PUBLISH=1 ./release.sh 0.1.1
-   ```
-
-   Requires a publisher PAT in `$VSCE_PAT` or a logged-in `vsce` session
-   (see the [VS Code publishing docs](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)).
+`just publish` skips each step already done, so a run that stops half-way is simply run again. The Marketplace needs a token in `VSCE_PAT` or a stored `vsce login vithanco`.
 
 ## Limitations
 

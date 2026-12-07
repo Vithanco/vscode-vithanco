@@ -5,8 +5,9 @@ node_modules/**
 .eslintrc*
 tsconfig.json
 esbuild.config.mjs
-release.sh
+justfile
+test/**
 .github/**
-VGraphWasm.wasm
 **/*.map
 **/*.ts
+scripts/**

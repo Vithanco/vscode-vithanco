@@ -6,23 +6,36 @@
 // here (Graphviz layout is compiled into it), and the markdown-it plugin
 // embeds the resulting SVG as inline HTML.
 
-// @ts-ignore — bundled via esbuild's allowJs.
-import { init } from '../../website/Package/index.js';
-import type { Exports } from '../../website/Package/bridge-js.js';
+import { init } from '@vithanco/vgraph/Package/index.js';
+import type { Exports } from '@vithanco/vgraph/Package/bridge-js.js';
 // @ts-ignore — esbuild's binary loader inlines the WASM bytes as a Uint8Array.
-import wasmBinary from '../VGraphWasm.wasm';
+import wasmBinary from '@vithanco/vgraph/Package/VGraphWasm.wasm';
 
 export type RenderFn = (vgl: string, darkMode?: boolean) => Promise<string>;
 
+let enginePromise: Promise<Exports> | null = null;
 let renderPromise: Promise<RenderFn> | null = null;
+
+function engine(): Promise<Exports> {
+    enginePromise ??= init({ module: wasmBinary, getImports: () => ({}) })
+        .then(({ exports }: { exports: Exports }) => exports)
+        .catch((err: unknown) => {
+            // Reset so a subsequent call can retry (useful during dev).
+            enginePromise = null;
+            throw err;
+        });
+    return enginePromise;
+}
+
+/** The engine release this extension bundles. */
+export async function engineVersion(): Promise<string> {
+    return (await engine()).engineVersion();
+}
 
 export function getRenderer(): Promise<RenderFn> {
     if (renderPromise) return renderPromise;
     renderPromise = (async () => {
-        const { exports }: { exports: Exports } = await init({
-            module: wasmBinary,
-            getImports: () => ({}),
-        });
+        const exports = await engine();
 
         // BEGIN SHARED CORE (keep in lockstep with obsidian-vithanco/src/vgraph-loader.ts — `just parity`)
         return (vgl: string, darkMode = false): Promise<string> => {
