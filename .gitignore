@@ -1,5 +1,5 @@
 node_modules/
 out/
 *.vsix
-VGraphWasm.wasm
 .DS_Store
+test-results/
