@@ -7,6 +7,7 @@ tsconfig.json
 esbuild.config.mjs
 justfile
 test/**
+test-results/**
 .github/**
 **/*.map
 **/*.ts
