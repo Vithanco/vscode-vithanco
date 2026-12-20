@@ -65,7 +65,7 @@ vscode-vithanco/
 
 ## Releasing
 
-The extension has its own version. A new engine arrives as a Dependabot PR bumping `@vithanco/vgraph`; merge it like any other change.
+The extension has its own version. A new engine arrives as a Dependabot PR bumping `@vithanco/vgraph`; merge it like any other change. Whatever users of the extension would notice, from a new engine too, gets a line under `## Unreleased` in [CHANGELOG.md](CHANGELOG.md); `just release` refuses without one.
 
 ```bash
 just release minor       # or patch, major, X.Y.Z: the version on main, pushed for CI to check

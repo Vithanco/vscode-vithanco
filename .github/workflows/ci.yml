@@ -32,6 +32,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: ./scripts/publish.test.sh
+      - run: ./scripts/changelog.test.sh
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:preview
       - run: npm run build

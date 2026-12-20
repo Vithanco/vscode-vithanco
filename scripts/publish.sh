@@ -7,6 +7,7 @@ set -euo pipefail
 V=$1
 VSIX="vithanco-$V.vsix"
 [ -f "$VSIX" ] || { echo "Error: $VSIX is missing — 'just build' packages it." >&2; exit 1; }
+NOTES=$("$(dirname "$0")/changelog.sh" notes "$V")
 
 # --exit-code answers 2 for "no such tag"; anything else means origin was not reached.
 REMOTE=0
@@ -31,7 +32,7 @@ esac
 if gh release view "$V" >/dev/null 2>&1; then
     echo "· GitHub release $V exists"
 else
-    gh release create "$V" --verify-tag --title "$V" --generate-notes "$VSIX"
+    gh release create "$V" --verify-tag --title "$V" --notes-file - "$VSIX" <<< "$NOTES"
 fi
 
 LISTED=$(vsce show vithanco.vithanco --json 2>/dev/null | node -e "

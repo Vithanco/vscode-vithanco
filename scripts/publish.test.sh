@@ -14,6 +14,7 @@ cat > "$ROOT/bin/gh" <<'STUB'
 #!/usr/bin/env bash
 echo "gh $*" >> "$CALLS"
 [ "$1 $2" = "release view" ] && { [ -n "${GH_RELEASED:-}" ]; exit; }
+case " $* " in *" --notes-file - "*) cat > "$CALLS.notes" ;; esac
 exit 0
 STUB
 cat > "$ROOT/bin/vsce" <<'STUB'
@@ -37,6 +38,8 @@ given_release_commit() { # a fresh clone whose origin holds the release commit a
     git -C "$WORK/clone" commit -q --allow-empty -m "chore: release 1.1.0"
     git -C "$WORK/clone" push -q origin main
     echo vsix > "$WORK/clone/vithanco-1.1.0.vsix"
+    export CHANGELOG_FILE="$WORK/CHANGELOG.md"
+    printf '%s\n' "## Unreleased" "" "## 1.1.0" "" "- Wider." "" "## 1.0.0" "" "- Older." > "$CHANGELOG_FILE"
 }
 publish() { (cd "$WORK/clone" && "$REPO_ROOT/scripts/publish.sh" 1.1.0) >"$WORK/log" 2>&1; }
 on_origin() { git -C "$WORK/clone" ls-remote --exit-code --tags origin refs/tags/1.1.0 >/dev/null 2>&1; }
@@ -49,6 +52,15 @@ publish || fail "a first publish failed: $(cat "$WORK/log")"
 on_origin || fail "the tag did not reach origin"
 called "gh release create 1.1.0 .*vithanco-1.1.0.vsix" || fail "no GitHub release with the .vsix: $(cat "$CALLS")"
 called "vsce publish .*vithanco-1.1.0.vsix" || fail "the Marketplace did not get the .vsix: $(cat "$CALLS")"
+[ "$(cat "$CALLS.notes" 2>/dev/null)" = "- Wider." ] || fail "the GitHub release does not carry 1.1.0's changelog entries: $(cat "$CALLS")"
+
+# Given no changelog entries for the version, when published, then nothing is made.
+given_release_commit
+printf '%s\n' "## Unreleased" "" "- Wider." > "$CHANGELOG_FILE"
+publish && fail "published a version the changelog does not describe"
+on_origin && fail "tagged a version the changelog does not describe"
+called "gh release create" && fail "made a GitHub release without notes"
+called "vsce publish" && fail "published to the Marketplace without notes"
 
 # Given a tag made locally whose push failed, when re-run, then it is pushed and publishing goes on.
 given_release_commit
