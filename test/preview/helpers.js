@@ -2,12 +2,14 @@
 // extension contributes to it — the block markup, the preview script and the
 // styles — in a plain page.
 
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const pluginDir = path.resolve(here, '../..');
+const { contributes } = JSON.parse(readFileSync(path.join(pluginDir, 'package.json'), 'utf8'));
 const { svgHtml, placeholderHtml } = await import(path.join(pluginDir, 'src/html.ts'));
 
 // The engine sets width and height to the viewBox's.
@@ -40,6 +42,6 @@ export function expectSameSpotUnder(point, before, after) {
 
 export async function openPreview(page, blocks) {
   await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body class="vscode-body"><div class="markdown-body">${blocks.join('')}</div></body></html>`);
-  await page.addStyleTag({ path: path.join(pluginDir, 'styles.css') });
-  await page.addScriptTag({ path: path.join(pluginDir, 'out/preview.js') });
+  for (const css of contributes['markdown.previewStyles']) await page.addStyleTag({ path: path.join(pluginDir, css) });
+  for (const js of contributes['markdown.previewScripts']) await page.addScriptTag({ path: path.join(pluginDir, js) });
 }

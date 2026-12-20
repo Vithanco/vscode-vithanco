@@ -1,7 +1,7 @@
 import esbuild from 'esbuild';
 
 const isProd = process.argv[2] === 'production';
-// `preview` builds only the preview script, which carries no engine: VGraph's
+// `preview` builds only what the preview loads, which carries no engine: VGraph's
 // tests use it without an optimized engine to bundle.
 const previewOnly = process.argv[3] === 'preview';
 
@@ -45,7 +45,16 @@ const previewConfig = {
     logLevel: 'info',
 };
 
-const configs = previewOnly ? [previewConfig] : [config, previewConfig];
+const fontsConfig = {
+    entryPoints: ['src/fonts.css'],
+    bundle: true,
+    loader: { '.woff2': 'dataurl' },
+    outfile: 'out/fonts.css',
+    logLevel: 'info',
+};
+
+const previewConfigs = [previewConfig, fontsConfig];
+const configs = previewOnly ? previewConfigs : [config, ...previewConfigs];
 
 if (isProd) {
     await Promise.all(configs.map((c) => esbuild.build(c)));

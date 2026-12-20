@@ -34,7 +34,8 @@
   "contributes": {
     "markdown.markdownItPlugins": true,
     "markdown.previewStyles": [
-      "./styles.css"
+      "./styles.css",
+      "./out/fonts.css"
     ],
     "markdown.previewScripts": [
       "./out/preview.js"
@@ -63,6 +64,7 @@
   },
   "dependencies": {
     "@bjorn3/browser_wasi_shim": "^0.4.2",
+    "@fontsource-variable/dm-sans": "^5.3.1",
     "@vithanco/vgraph": "1.4.0"
   },
   "devDependencies": {

@@ -26,7 +26,10 @@ test('the renderer draws a diagram with the pinned engine', async () => {
     });
     const { getRenderer, engineVersion } = await import(pathToFileURL(outfile).href);
     const render = await getRenderer();
-    const svg = await render('vgraph t: IBIS "T" { node q1: Question "Which database?"; }');
-    assert.match(svg, /<svg/);
+    for (const darkMode of [false, true]) {
+        const svg = await render('vgraph t: IBIS "T" { node q1: Question "Which database?"; }', darkMode);
+        assert.match(svg, /<svg/);
+        assert.doesNotMatch(svg, /@import|url\(['"]?https?:/, 'a preview must not fetch anything to show a diagram');
+    }
     assert.equal(await engineVersion(), json('package.json').dependencies['@vithanco/vgraph']);
 });

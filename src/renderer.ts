@@ -52,7 +52,8 @@ export function getRenderer(): Promise<RenderFn> {
                 const match = result.match(/Error:([^<]+)/);
                 throw new Error(match ? match[1].trim() : 'Rendering failed');
             }
-            return Promise.resolve(result);
+            // The engine's SVG fetches DM Sans from Google; src/fonts.css carries it instead.
+            return Promise.resolve(result.replace(/<style>@import url\([^)]*\);<\/style>/, ''));
         };
         // END SHARED CORE
     })().catch((err) => {
