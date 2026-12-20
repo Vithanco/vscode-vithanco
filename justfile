@@ -18,6 +18,7 @@ build:
 test:
     npm test
     ./scripts/publish.test.sh
+    ./scripts/changelog.test.sh
     npx playwright install chromium webkit >/dev/null
     npm run test:preview
 
@@ -25,9 +26,11 @@ test:
 release bump='patch': _on-origin-main
     #!/usr/bin/env bash
     set -euo pipefail
+    ./scripts/changelog.sh notes Unreleased >/dev/null
     npm version --no-git-tag-version "{{bump}}" >/dev/null
     V=$(node -p "require('./package.json').version")
-    git commit -q -m "chore: release $V" package.json package-lock.json
+    ./scripts/changelog.sh release "$V"
+    git commit -q -m "chore: release $V" CHANGELOG.md package.json package-lock.json
     git push -q origin main
     echo "✓ main carries $V. Next, once CI has passed on it:  just publish"
 

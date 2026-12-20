@@ -31,7 +31,7 @@ The engine comes from [`@vithanco/vgraph`](https://www.npmjs.com/package/@vithan
 
 ```bash
 npm ci
-npm run build            # esbuild → out/extension.js + out/preview.js
+npm run build            # esbuild → out/extension.js + out/preview.js + out/fonts.css
 npm run package          # → vithanco-x.y.z.vsix
 ```
 
@@ -54,7 +54,8 @@ vscode-vithanco/
 │   ├── renderer.ts      # engine init + render (host side)
 │   ├── html.ts          # what a vgl fence becomes in the preview
 │   ├── preview.ts       # binds the zoom controls (webview side)
-│   └── zoom.ts          # zoom, identical in obsidian-vithanco
+│   ├── zoom.ts          # zoom, identical in obsidian-vithanco
+│   └── fonts.css        # DM Sans, identical in obsidian-vithanco
 ├── test/                # the extension draws with the pinned engine; preview/: the
 │                        # preview in Chromium, WebKit and a touch phone (Playwright)
 ├── scripts/publish.sh   # tag, GitHub release, Marketplace
@@ -65,7 +66,7 @@ vscode-vithanco/
 
 ## Releasing
 
-The extension has its own version. A new engine arrives as a Dependabot PR bumping `@vithanco/vgraph`; merge it like any other change.
+The extension has its own version. A new engine arrives as a Dependabot PR bumping `@vithanco/vgraph`; merge it like any other change. Whatever users of the extension would notice, from a new engine too, gets a line under `## Unreleased` in [CHANGELOG.md](CHANGELOG.md); `just release` refuses without one.
 
 ```bash
 just release minor       # or patch, major, X.Y.Z: the version on main, pushed for CI to check
@@ -83,7 +84,7 @@ just publish             # once CI has passed: tag, GitHub release with the .vsi
 
 - [Graphviz](https://graphviz.org/) (EPL-2.0) — layout engine, compiled into the WebAssembly module via [SwiftGraphviz](https://github.com/Vithanco/swiftGraphviz)
 - The [Swift](https://swift.org) runtime (Apache-2.0 with Runtime Library Exception) — linked into the WebAssembly module
-- [DM Sans](https://github.com/googlefonts/dm-fonts) (SIL OFL 1.1) — the typeface the diagrams use
+- [DM Sans](https://github.com/googlefonts/dm-fonts) (SIL OFL 1.1) — the typeface the diagrams use, bundled
 
 ## Source and licence
 
