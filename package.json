@@ -65,7 +65,7 @@
   "dependencies": {
     "@bjorn3/browser_wasi_shim": "^0.4.2",
     "@fontsource-variable/dm-sans": "^5.3.1",
-    "@vithanco/vgraph": "1.4.0"
+    "@vithanco/vgraph": "1.4.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
